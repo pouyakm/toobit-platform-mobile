@@ -7,9 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       api_base_url:
-        description: Default server address shown on the login screen (https://... recommended)
+        description: API server address for the app (private-LAN HTTP is for local testing only)
         required: false
-        default: ''
+        default: 'http://192.168.1.4:8081'
+      allow_cleartext:
+        description: Allow HTTP for private-LAN testing only (tag/release builds always keep HTTP disabled)
+        required: true
+        type: boolean
+        default: true
   push:
     tags: ['mobile-v*']
 
@@ -27,7 +32,9 @@ jobs:
     permissions:
       contents: write   # only used to attach the APK to a Release on tag builds
     env:
-      ALLOW_CLEARTEXT: '0'   # release APKs never allow plain http
+      # HTTP is enabled only for an explicitly requested manual LAN test build.
+      # Tag/release builds always remain HTTPS-only.
+      ALLOW_CLEARTEXT: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_cleartext && '1' || '0' }}
       VERSION_CODE: ${{ github.run_number }}
       DEFAULT_API_BASE_URL: ${{ inputs.api_base_url || vars.DEFAULT_API_BASE_URL || 'https://example.invalid' }}
     steps:
