@@ -32,7 +32,11 @@ export default function Login() {
       if (!data) { setErr(t('login.failed')); return }
       await secure.setServer(chk.url)
       await setSession(data)
-    } catch { setErr(t('login.networkError')) } finally { setBusy(false) }
+    } catch (e) {
+      const detail = e instanceof Error ? `${e.name}: ${e.message}` : String(e)
+      console.error('[LOGIN_FLOW_ERROR]', detail)
+      setErr(`Login diagnostic: ${detail}`)
+    } finally { setBusy(false) }
   }
 
   return (
