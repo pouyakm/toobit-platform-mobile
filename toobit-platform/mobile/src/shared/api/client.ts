@@ -20,8 +20,9 @@ function build(url: string) {
       return request
     },
     onResponse({ response }) {
-      if (response.status === 401 && !response.url.includes('/api/auth/')) void useAuth.getState().clear()
-      return response
+      if (response.status === 401 && !response.url.includes('/api/auth/')) {
+        void useAuth.getState().clear()
+      }
     },
   })
   return c
